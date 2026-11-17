@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { awareness, cards } from "../yjs/doc";
+import { generate, settings } from "../fake/generate";
 import { useCard, useRemotePresence } from "../yjs/useCard";
 
 export function CardView({ id, liveWrite }: { id: string; liveWrite: boolean }) {
@@ -41,13 +42,29 @@ export function CardView({ id, liveWrite }: { id: string; liveWrite: boolean }) 
       onPointerMove={move}
       onPointerUp={drop}
       style={{
-        position: "absolute", left: pos.x, top: pos.y, width: 120, height: 80,
+        position: "absolute", left: pos.x, top: pos.y, width: 140, minHeight: 80,
         background: "#fff", border: "1px solid #888", borderRadius: 6, padding: 8,
         boxSizing: "border-box", cursor: "grab", userSelect: "none", touchAction: "none",
         opacity: remote ? 0.7 : 1,
       }}
     >
-      card {id.slice(0, 4)}<br />{card.status}
+      card {id.slice(0, 4)} · {card.status}
+      <br />
+      <button
+        disabled={card.status === "generating"}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          const m = cards.get(id)!;
+          m.set("status", "generating");
+          generate({ size: settings.size }).then(
+            (img) => m.doc!.transact(() => { m.set("imageData", img); m.set("status", "done"); }),
+            () => m.set("status", "failed"),
+          );
+        }}
+      >
+        생성
+      </button>
+      {card.imageData && <img src={card.imageData} style={{ width: "100%", display: "block", marginTop: 4 }} />}
     </div>
   );
 }

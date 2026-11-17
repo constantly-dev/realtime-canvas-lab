@@ -1,22 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import * as Y from "yjs";
 import { awareness, cards, doc } from "../yjs/doc";
 import { useCardIds, useRemotePresence } from "../yjs/useCard";
 import { CardView } from "./CardView";
+import { DebugPanel } from "./DebugPanel";
 
 export function Board() {
   const ids = useCardIds();
   const remotes = useRemotePresence();
   const [liveWrite, setLiveWrite] = useState(false);
-  const [updates, setUpdates] = useState(0);
-
-  // 문서 update 이벤트 수 (로컬+원격 모두 센다. 비교 측정용)
-  useEffect(() => {
-    const h = () => setUpdates((n) => n + 1);
-    doc.on("update", h);
-    return () => doc.off("update", h);
-  }, []);
-
   const add = () => {
     const id = crypto.randomUUID();
     const m = new Y.Map<unknown>();
@@ -37,10 +29,10 @@ export function Board() {
           <input type="checkbox" checked={liveWrite} onChange={(e) => setLiveWrite(e.target.checked)} />
           드래그 중 문서에 매번 쓰기(비교용)
         </label>
-        <span>doc updates: {updates}</span>
       </div>
+      <DebugPanel />
       <div
-        style={{ position: "relative", height: "calc(100vh - 48px)", background: "#f4f4f4", overflow: "hidden" }}
+        style={{ position: "relative", height: "calc(100vh - 120px)", background: "#f4f4f4", overflow: "hidden" }}
         onPointerMove={(e) => {
           const b = e.currentTarget.getBoundingClientRect();
           awareness.setLocalStateField("cursor", { x: e.clientX - b.left, y: e.clientY - b.top });
